@@ -1,27 +1,28 @@
-2026-12-20T21:42:06Z
+2026-12-20T21:47:08Z
 run: https://github.com/2713385115/UniXNU/actions/runs/50683218250
 phase: 2026-12-20T21:39:46Z make -j4 Image (stock LTO, LLD threads=2)
-build.log mtime: 2026-12-20 21:42:05.965198749 +0000; bytes: 113697
-MemAvailable:   14444420 kB
+build.log mtime: 2026-12-20 21:46:59.147028029 +0000; bytes: 206435
+MemAvailable:   13060308 kB
 SwapFree:        9437176 kB
+      00:08 00:00:08 2461364 ld.lld
 --- last 20 build.log lines ---
-  CC      block/bfq-cgroup.o
-  CC      fs/file_table.o
-  CC      drivers/irqchip/irq-gic-v3-mbi.o
-  CC      block/blk-mq-pci.o
-  CC      drivers/irqchip/irq-gic-v3-its.o
-  CC      fs/super.o
-  CC      block/blk-mq-virtio.o
-  CC      fs/char_dev.o
-  CC      drivers/irqchip/irq-gic-v3-its-platform-msi.o
-  CC      block/blk-mq-debugfs.o
-  CC      drivers/irqchip/irq-gic-v4.o
-  CC      drivers/irqchip/irq-gic-v3-its-pci-msi.o
-  CC      fs/stat.o
-  CC      block/blk-pm.o
-  CC      drivers/irqchip/irq-partition-percpu.o
-  CC      drivers/irqchip/irq-mbigen.o
-  CC      fs/exec.o
-  CC      block/keyslot-manager.o
-  AR      drivers/irqchip/built-in.a
-  CC      drivers/bus/qcom-ebi2.o
+  AR      drivers/nubia/sensors_sensitivity/built-in.a
+  AR      drivers/nubia/fingerprint/goodix/built-in.a
+  AR      drivers/nubia/fingerprint/built-in.a
+  CC      drivers/hid/wacom_wac.o
+  CC      drivers/interconnect/bulk.o
+  CC      drivers/android/vendor_hooks.o
+  AR      drivers/nubia/built-in.a
+  CC      drivers/hid/wacom_sys.o
+  AR      drivers/interconnect/built-in.a
+  CC      drivers/hid/hid-wiimote-core.o
+  CC      drivers/hid/hid-wiimote-modules.o
+  CC      drivers/hid/hid-wiimote-debug.o
+  AR      drivers/hid/built-in.a
+  AR      drivers/android/built-in.a
+  AR      drivers/built-in.a
+  GEN     .version
+  CHK     include/generated/compile.h
+  GEN     .tmp_initcalls.lds
+  GEN     .tmp_symversions.lds
+  LTO     vmlinux.o
