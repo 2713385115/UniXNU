@@ -107,6 +107,29 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Use Python 3.13 with Homebrew xz
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          set -euo pipefail
+          brew install python@3.13
+          python_prefix="$(brew --prefix python@3.13)"
+          python="$python_prefix/bin/python3.13"
+          "$python" -V
+          otool -L "$("$python" -c "import _lzma; print(_lzma.__file__)")"
+          "$python" - <<'PY'
+          import lzma
+          data = b"UniXNU CI codec smoke test" * 128
+          encoded = bytearray(lzma.compress(data, format=lzma.FORMAT_ALONE))
+          encoded[5:13] = len(data).to_bytes(8, "little")
+          decoder = lzma.LZMADecompressor(format=lzma.FORMAT_ALONE)
+          decoded = decoder.decompress(encoded, max_length=len(data) + 1)
+          if decoded != data or not decoder.eof or decoder.unused_data:
+              raise SystemExit("LZMA-Alone compatibility check failed")
+          print("LZMA-Alone explicit size and end marker: verified")
+          PY
+          echo "$python_prefix/libexec/bin" >> "$GITHUB_PATH"
+
       - name: Check the inputs
         id: check
         env:
