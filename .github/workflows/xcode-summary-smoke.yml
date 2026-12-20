@@ -1,0 +1,24 @@
+name: Xcode summary smoke
+on:
+  push:
+    branches: [ci/xcode-summary-smoke]
+    paths: ['.github/workflows/xcode-summary-smoke.yml']
+permissions: {}
+jobs:
+  summary:
+    runs-on: macos-26
+    timeout-minutes: 5
+    steps:
+      - name: Check summary version formatting without checkout
+        shell: bash
+        run: |
+          command -v xcodebuild
+          version=$(xcodebuild -version | sed -n '1p')
+          case "$version" in 'Xcode '*) ;; *) exit 1 ;; esac
+          test "$(seq 200000 | sed -n '1p')" = 1
+          set +e
+          (printf 'synthetic output\n'; exit 9) | sed -n '1p' >/dev/null
+          status=$?
+          set -e
+          test "$status" -eq 9
+          printf 'Xcode summary smoke passed: %s\n' "$version"
