@@ -1,0 +1,102 @@
+name: NX729J stock Android Image
+on:
+  push:
+    branches: [validation/nx729j-stock-image]
+    paths: ['.github/workflows/nx729j-stock-image.yml']
+permissions: {}
+jobs:
+  stock-image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    steps:
+      - name: Build pinned stock kernel and capture diagnostics
+        shell: bash
+        run: |
+          mkdir -p nx729j-evidence
+          set +e
+          (
+            set -euxo pipefail
+            root="$PWD"
+            src=57ffed91ead754d233138f8fe5d6d7ce65fa03ae
+            pre=9f759dee5cdc5f85d076c642a192f6a9232f7058
+            cat /etc/os-release
+            uname -m
+            nproc
+            free -b
+            df -h .
+            lsmem --bytes
+            online=$(lsmem -b -n -o SIZE,STATE | awk '$2=="online" {n+=$1} END{printf "%.0f\n",n}')
+            dimm=$(sudo dmidecode -t 17 | awk '$1=="Size:" && ($3=="MB" || $3=="GB") {n+=$2*($3=="GB"?1073741824:1048576)} END {printf "%.0f\n",n+0}')
+            printf 'Online RAM bytes: %s; installed virtual DIMM bytes: %s\n' "$online" "$dimm"
+            if (( online < 17179869184 && dimm < 17179869184 )); then
+              echo 'Runner did not report at least 16 GiB installed RAM.'
+              exit 66
+            fi
+            if (( $(df -PB1 . | awk 'NR==2 {print $4}') > 12582912000 )); then
+              swapfile=$RUNNER_TEMP/nx729j.swap
+              sudo fallocate -l 4G "$swapfile"
+              sudo chmod 600 "$swapfile"
+              sudo mkswap "$swapfile"
+              sudo swapon "$swapfile"
+              free -h
+            fi
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq bc bison flex m4 libelf-dev libssl-dev dwarves zip unzip lz4 zstd cpio
+            make --version
+            pahole --version
+            openssl version
+            pids=()
+            for ext in z01 z02 z03 z04 z05 zip; do
+              f=NX729J_kernel_open_source.$ext
+              curl -fsSL --retry 3 --max-time 240 "https://raw.githubusercontent.com/ztemt/NX729J/$src/$f" -o "$f" &
+              pids+=("$!")
+            done
+            for pid in "${pids[@]}"; do wait "$pid"; done
+            sha256sum NX729J_kernel_open_source.z* > nx729j-evidence/source-sha256.txt
+            zip -s 0 NX729J_kernel_open_source.zip --out source.zip
+            unzip -q source.zip
+            rm -f source.zip NX729J_kernel_open_source.z*
+            mkdir clang-r450784e
+            curl -fsSL --retry 3 --max-time 360 "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/$pre/clang-r450784e.tar.gz" -o clang.tar.gz
+            sha256sum clang.tar.gz > nx729j-evidence/clang-sha256.txt
+            tar -xzf clang.tar.gz -C clang-r450784e
+            rm -f clang.tar.gz
+            export PATH="$root/clang-r450784e/bin:$PATH"
+            clang --version
+            printf '#!/bin/bash\nexec "%s/clang-r450784e/bin/ld.lld" --threads=2 "$@"\n' "$root" > "$root/ld-lld-2"
+            chmod +x "$root/ld-lld-2"
+            cfg=vendor/kalama-NX729J-gki_defconfig
+            sha256sum "msm-kernel/arch/arm64/configs/$cfg" > nx729j-evidence/defconfig-sha256.txt
+            args=(-C msm-kernel O="$root/out" ARCH=arm64 LLVM=1 LLVM_IAS=1 LD="$root/ld-lld-2" KCFLAGS=-D__ANDROID_COMMON_KERNEL__)
+            make "${args[@]}" "$cfg"
+            timeout 58m make "${args[@]}" -j4 Image
+            test -s out/arch/arm64/boot/Image
+            file out/arch/arm64/boot/Image | tee nx729j-evidence/image-info.txt
+            stat -c '%s bytes %n' out/arch/arm64/boot/Image | tee -a nx729j-evidence/image-info.txt
+            sha256sum out/arch/arm64/boot/Image | tee -a nx729j-evidence/image-info.txt
+          ) 2>&1 | tee nx729j-evidence/build.log
+          statuses=("${PIPESTATUS[@]}")
+          code="${statuses[0]}"
+          printf '%s\n' "$code" | tee nx729j-evidence/exit-code.txt
+          if (( code != 0 )); then
+            echo '--- Final 50 lines ---'
+            tail -n 50 nx729j-evidence/build.log
+          fi
+          if (( statuses[1] != 0 )); then exit "${statuses[1]}"; fi
+          exit "$code"
+      - name: Persist build evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nx729j-stock-evidence
+          path: nx729j-evidence/
+          retention-days: 14
+          if-no-files-found: error
+      - name: Persist the unflashed stock Image
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nx729j-stock-Image
+          path: out/arch/arm64/boot/Image
+          retention-days: 14
+          if-no-files-found: error
