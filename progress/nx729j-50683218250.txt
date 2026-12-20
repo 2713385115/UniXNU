@@ -1,10 +1,10 @@
-2026-12-20T21:47:08Z
+2026-12-20T21:52:09Z
 run: https://github.com/2713385115/UniXNU/actions/runs/50683218250
 phase: 2026-12-20T21:39:46Z make -j4 Image (stock LTO, LLD threads=2)
 build.log mtime: 2026-12-20 21:46:59.147028029 +0000; bytes: 206435
-MemAvailable:   13060308 kB
-SwapFree:        9437176 kB
-      00:08 00:00:08 2461364 ld.lld
+MemAvailable:    3622084 kB
+SwapFree:        9436432 kB
+      05:10 00:05:04 12224520 ld.lld
 --- last 20 build.log lines ---
   AR      drivers/nubia/sensors_sensitivity/built-in.a
   AR      drivers/nubia/fingerprint/goodix/built-in.a
