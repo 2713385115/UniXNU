@@ -4,84 +4,126 @@ on:
     branches: [validation/nx729j-stock-image]
     paths: ['.github/workflows/nx729j-stock-image.yml']
 permissions: {}
+concurrency:
+  group: nx729j-stock-image-validation
+  cancel-in-progress: false
 jobs:
   stock-image:
     runs-on: ubuntu-24.04
-    timeout-minutes: 80
+    timeout-minutes: 42
+    permissions:
+      contents: write
     steps:
-      - name: Build pinned stock kernel and capture diagnostics
+      - name: Build stock kernel with live progress and a hard timeout
         shell: bash
+        env:
+          PROGRESS_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
+          export -n PROGRESS_TOKEN
           mkdir -p nx729j-evidence
-          set +e
+          log=nx729j-evidence/build.log
+          branch=validation/nx729j-stock-progress
+          path=progress/nx729j-$GITHUB_RUN_ID.txt
+          touch "$log"
+          echo starting > nx729j-evidence/phase.txt
+          api() { GH_TOKEN="$PROGRESS_TOKEN" gh api --hostname github.com "$@"; }
+          progress() {
+            local branch_sha content previous
+            branch_sha=$(api "repos/$GITHUB_REPOSITORY/git/ref/heads/$branch" --jq .object.sha 2>/dev/null) || branch_sha=''
+            if [[ -z "$branch_sha" ]]; then
+              api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$GITHUB_SHA" >/dev/null || return 1
+            fi
+            {
+              date -u +'%Y-%m-%dT%H:%M:%SZ'
+              printf 'run: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+              printf 'phase: '; cat nx729j-evidence/phase.txt
+              if [[ -f nx729j-evidence/exit-code.txt ]]; then printf 'exit: '; cat nx729j-evidence/exit-code.txt; fi
+              stat -c 'build.log mtime: %y; bytes: %s' "$log"
+              grep -E '^(MemAvailable|SwapFree):' /proc/meminfo
+              ps -C ld.lld -o etime=,time=,rss=,comm= || true
+              echo '--- last 20 build.log lines ---'
+              tail -n 20 "$log"
+            } > nx729j-evidence/progress.txt
+            content=$(base64 -w0 nx729j-evidence/progress.txt)
+            previous=$(api --method GET "repos/$GITHUB_REPOSITORY/contents/$path" -f ref="$branch" --jq .sha 2>/dev/null) || previous=''
+            fields=(-f message="Record stock kernel progress $GITHUB_RUN_ID" -f content="$content" -f branch="$branch")
+            if [[ -n "$previous" ]]; then fields+=(-f sha="$previous"); fi
+            api --method PUT "repos/$GITHUB_REPOSITORY/contents/$path" "${fields[@]}" >/dev/null || return 1
+            echo "Progress: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$branch/$path"
+          }
           (
-            set -euxo pipefail
-            root="$PWD"
-            src=57ffed91ead754d233138f8fe5d6d7ce65fa03ae
-            pre=9f759dee5cdc5f85d076c642a192f6a9232f7058
-            cat /etc/os-release
-            uname -m
-            nproc
-            free -b
-            df -h .
-            lsmem --bytes
-            online=$(lsmem -b -n -o SIZE,STATE | awk '$2=="online" {n+=$1} END{printf "%.0f\n",n}')
-            dimm=$(sudo dmidecode -t 17 | awk '$1=="Size:" && ($3=="MB" || $3=="GB") {n+=$2*($3=="GB"?1073741824:1048576)} END {printf "%.0f\n",n+0}')
-            printf 'Online RAM bytes: %s; installed virtual DIMM bytes: %s\n' "$online" "$dimm"
-            if (( online < 17179869184 && dimm < 17179869184 )); then
-              echo 'Runner did not report at least 16 GiB installed RAM.'
-              exit 66
-            fi
-            if (( $(df -PB1 . | awk 'NR==2 {print $4}') > 12582912000 )); then
-              swapfile=$RUNNER_TEMP/nx729j.swap
-              sudo fallocate -l 4G "$swapfile"
-              sudo chmod 600 "$swapfile"
-              sudo mkswap "$swapfile"
-              sudo swapon "$swapfile"
-              free -h
-            fi
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq bc bison flex m4 libelf-dev libssl-dev dwarves zip unzip lz4 zstd cpio
-            make --version
-            pahole --version
-            openssl version
-            pids=()
-            for ext in z01 z02 z03 z04 z05 zip; do
-              f=NX729J_kernel_open_source.$ext
-              curl -fsSL --retry 3 --max-time 240 "https://raw.githubusercontent.com/ztemt/NX729J/$src/$f" -o "$f" &
-              pids+=("$!")
+            trap 'exit 0' TERM INT
+            while :; do
+              progress || echo 'Progress publish failed; GitHub console logging continues.'
+              sleep 300 & wait $!
             done
-            for pid in "${pids[@]}"; do wait "$pid"; done
-            sha256sum NX729J_kernel_open_source.z* > nx729j-evidence/source-sha256.txt
-            zip -s 0 NX729J_kernel_open_source.zip --out source.zip
-            unzip -q source.zip
-            rm -f source.zip NX729J_kernel_open_source.z*
-            mkdir clang-r450784e
-            curl -fsSL --retry 3 --max-time 360 "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/$pre/clang-r450784e.tar.gz" -o clang.tar.gz
-            sha256sum clang.tar.gz > nx729j-evidence/clang-sha256.txt
-            tar -xzf clang.tar.gz -C clang-r450784e
-            rm -f clang.tar.gz
-            export PATH="$root/clang-r450784e/bin:$PATH"
-            clang --version
-            printf '#!/bin/bash\nexec "%s/clang-r450784e/bin/ld.lld" --threads=2 "$@"\n' "$root" > "$root/ld-lld-2"
-            chmod +x "$root/ld-lld-2"
-            cfg=vendor/kalama-NX729J-gki_defconfig
-            sha256sum "msm-kernel/arch/arm64/configs/$cfg" > nx729j-evidence/defconfig-sha256.txt
-            args=(-C msm-kernel O="$root/out" ARCH=arm64 LLVM=1 LLVM_IAS=1 LD="$root/ld-lld-2" KCFLAGS=-D__ANDROID_COMMON_KERNEL__)
-            make "${args[@]}" "$cfg"
-            timeout 58m make "${args[@]}" -j4 Image
-            test -s out/arch/arm64/boot/Image
-            file out/arch/arm64/boot/Image | tee nx729j-evidence/image-info.txt
-            stat -c '%s bytes %n' out/arch/arm64/boot/Image | tee -a nx729j-evidence/image-info.txt
-            sha256sum out/arch/arm64/boot/Image | tee -a nx729j-evidence/image-info.txt
-          ) 2>&1 | tee nx729j-evidence/build.log
+          ) & monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
+          cat > stock-build.sh <<'BUILD'
+          set -euxo pipefail
+          export -n PROGRESS_TOKEN 2>/dev/null || true
+          phase() { printf '%s %s\n' "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" "$*" > nx729j-evidence/phase.txt; cat nx729j-evidence/phase.txt; }
+          root="$PWD"
+          src=57ffed91ead754d233138f8fe5d6d7ce65fa03ae
+          pre=9f759dee5cdc5f85d076c642a192f6a9232f7058
+          phase 'verify Linux runner'
+          cat /etc/os-release; uname -m; nproc; free -b; df -h .; lsmem --bytes
+          online=$(lsmem -b -n -o SIZE,STATE | awk '$2=="online" {n+=$1} END{printf "%.0f\n",n}')
+          dimm=$(sudo dmidecode -t 17 | awk '$1=="Size:" && ($3=="MB" || $3=="GB") {n+=$2*($3=="GB"?1073741824:1048576)} END {printf "%.0f\n",n+0}')
+          printf 'Online RAM bytes: %s; installed virtual DIMM bytes: %s\n' "$online" "$dimm"
+          if (( online < 17179869184 && dimm < 17179869184 )); then exit 66; fi
+          if (( $(df -PB1 . | awk 'NR==2 {print $4}') > 12582912000 )); then
+            swapfile=$RUNNER_TEMP/nx729j.swap
+            sudo fallocate -l 6G "$swapfile"
+            sudo chmod 600 "$swapfile"; sudo mkswap "$swapfile"; sudo swapon "$swapfile"; free -h
+          fi
+          phase 'install host dependencies'
+          timeout 4m sudo apt-get update -qq
+          timeout 4m sudo apt-get install -y -qq bc bison flex m4 libelf-dev libssl-dev dwarves zip unzip lz4 zstd cpio
+          make --version; pahole --version; openssl version
+          phase 'download and quietly reassemble OEM archive and Android Clang'
+          pids=()
+          for ext in z01 z02 z03 z04 z05 zip; do
+            f=NX729J_kernel_open_source.$ext
+            curl -fsSL --retry 3 --max-time 180 "https://raw.githubusercontent.com/ztemt/NX729J/$src/$f" -o "$f" & pids+=("$!")
+          done
+          curl -fsSL --retry 3 --max-time 270 "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/$pre/clang-r450784e.tar.gz" -o clang.tar.gz & pids+=("$!")
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          sha256sum NX729J_kernel_open_source.z* > nx729j-evidence/source-sha256.txt
+          sha256sum clang.tar.gz > nx729j-evidence/clang-sha256.txt
+          zip -q -s 0 NX729J_kernel_open_source.zip --out source.zip
+          unzip -q source.zip
+          rm -f source.zip NX729J_kernel_open_source.z*
+          mkdir clang-r450784e; tar -xzf clang.tar.gz -C clang-r450784e; rm -f clang.tar.gz
+          export PATH="$root/clang-r450784e/bin:$PATH"
+          clang --version
+          printf '#!/bin/bash\nexec "%s/clang-r450784e/bin/ld.lld" --threads=2 "$@"\n' "$root" > "$root/ld-lld-2"
+          chmod +x "$root/ld-lld-2"
+          cfg=vendor/kalama-NX729J-gki_defconfig
+          sha256sum "msm-kernel/arch/arm64/configs/$cfg" > nx729j-evidence/defconfig-sha256.txt
+          args=(-C msm-kernel O="$root/out" ARCH=arm64 LLVM=1 LLVM_IAS=1 LD="$root/ld-lld-2" KCFLAGS=-D__ANDROID_COMMON_KERNEL__)
+          phase 'make OEM defconfig'
+          make "${args[@]}" "$cfg"
+          phase 'make -j4 Image (stock LTO, LLD threads=2)'
+          make "${args[@]}" -j4 Image
+          test -s out/arch/arm64/boot/Image
+          file out/arch/arm64/boot/Image | tee nx729j-evidence/image-info.txt
+          stat -c '%s bytes %n' out/arch/arm64/boot/Image | tee -a nx729j-evidence/image-info.txt
+          sha256sum out/arch/arm64/boot/Image | tee -a nx729j-evidence/image-info.txt
+          BUILD
+          bash -n stock-build.sh
+          set +e
+          timeout --signal=TERM --kill-after=20s 36m bash stock-build.sh 2>&1 | tee "$log"
           statuses=("${PIPESTATUS[@]}")
           code="${statuses[0]}"
+          set -e
           printf '%s\n' "$code" | tee nx729j-evidence/exit-code.txt
-          if (( code != 0 )); then
-            echo '--- Final 50 lines ---'
-            tail -n 50 nx729j-evidence/build.log
-          fi
+          printf 'finished with exit %s\n' "$code" > nx729j-evidence/phase.txt
+          kill "$monitor" 2>/dev/null || true
+          wait "$monitor" 2>/dev/null || true
+          progress || true
+          if (( code != 0 )); then tail -n 50 "$log"; fi
           if (( statuses[1] != 0 )); then exit "${statuses[1]}"; fi
           exit "$code"
       - name: Persist build evidence
