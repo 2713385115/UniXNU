@@ -1,0 +1,27 @@
+2026-12-20T21:37:04Z
+run: https://github.com/2713385115/UniXNU/actions/runs/50683218250
+phase: 2026-12-20T21:37:01Z install host dependencies
+build.log mtime: 2026-12-20 21:37:01.242375191 +0000; bytes: 2886
+MemAvailable:   15196016 kB
+SwapFree:        9437176 kB
+--- last 20 build.log lines ---
+++ df -PB1 .
+++ awk 'NR==2 {print $4}'
++ ((  94531461120 > 12582912000  ))
++ swapfile=/home/runner/work/_temp/nx729j.swap
++ sudo fallocate -l 6G /home/runner/work/_temp/nx729j.swap
++ sudo chmod 600 /home/runner/work/_temp/nx729j.swap
++ sudo mkswap /home/runner/work/_temp/nx729j.swap
+Setting up swapspace version 1, size = 6 GiB (6442446848 bytes)
+no label, UUID=1dc3ad63-2c01-4c71-99e6-745f2df57488
++ sudo swapon /home/runner/work/_temp/nx729j.swap
++ free -h
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       826Mi        14Gi        39Mi       679Mi        14Gi
+Swap:          9.0Gi          0B       9.0Gi
++ phase 'install host dependencies'
+++ date -u +%Y-%m-%dT%H:%M:%SZ
++ printf '%s %s\n' 2026-12-20T21:37:01Z 'install host dependencies'
++ cat nx729j-evidence/phase.txt
+2026-12-20T21:37:01Z install host dependencies
++ timeout 4m sudo apt-get update -qq
