@@ -1,8 +1,8 @@
-2026-12-21T02:46:57Z
+2026-12-21T02:52:00Z
 run: https://github.com/2713385115/UniXNU/actions/runs/50716613202
-phase: 2026-12-21T02:46:56Z install host dependencies
-build.log mtime: 2026-12-21 02:46:56.687835831 +0000; bytes: 2895
-MemAvailable:   15433004 kB
+phase: 2026-12-21T02:50:24Z make -j4 Image (stock LTO, LLD threads=2)
+build.log mtime: 2026-12-21 02:52:00.644449456 +0000; bytes: 94135
+MemAvailable:   14926376 kB
 SwapFree:        9437176 kB
 memory sample: 2026-12-21T02:46:56Z (sampler, pid 2056)
 vmstat oom_kill 0
@@ -39,11 +39,11 @@ memory.max: unavailable
 memory.swap.current: unavailable
 memory.swap.max: unavailable
 memory.events: unavailable
-memory sample: 2026-12-21T02:46:56Z (sampler, pid 2077)
+memory sample: 2026-12-21T02:52:00Z (build, pid 2086)
 vmstat oom_kill 0
 cgroup: /system.slice/hosted-compute-agent.service
-memory.current: 263286784
-memory.peak: 265850880
+memory.current: 4730101760
+memory.peak: 5043765248
 memory.max: max
 memory.swap.current: 0
 memory.swap.max: max
@@ -55,8 +55,8 @@ memory.events: oom_kill 0
 memory.events: oom_group_kill 0
 memory.events: sock_throttled 0
 cgroup: /system.slice
-memory.current: 976826368
-memory.peak: 978587648
+memory.current: 5422882816
+memory.peak: 5728534528
 memory.max: max
 memory.swap.current: 0
 memory.swap.max: max
@@ -75,23 +75,23 @@ memory.swap.current: unavailable
 memory.swap.max: unavailable
 memory.events: unavailable
 --- last 20 build.log lines ---
-++ df -PB1 .
-++ awk 'NR==2 {print $4}'
-+ ((  91091927040 > 12582912000  ))
-+ swapfile=/home/runner/work/_temp/nx729j.swap
-+ sudo fallocate -l 6G /home/runner/work/_temp/nx729j.swap
-+ sudo chmod 600 /home/runner/work/_temp/nx729j.swap
-+ sudo mkswap /home/runner/work/_temp/nx729j.swap
-Setting up swapspace version 1, size = 6 GiB (6442446848 bytes)
-no label, UUID=320dc328-f356-4916-8765-a2c9517e3dcb
-+ sudo swapon /home/runner/work/_temp/nx729j.swap
-+ free -h
-               total        used        free      shared  buff/cache   available
-Mem:            15Gi       849Mi        14Gi        38Mi       723Mi        14Gi
-Swap:          9.0Gi          0B       9.0Gi
-+ phase 'install host dependencies'
-++ date -u +%Y-%m-%dT%H:%M:%SZ
-+ printf '%s %s\n' 2026-12-21T02:46:56Z 'install host dependencies'
-+ cat nx729j-evidence/phase.txt
-2026-12-21T02:46:56Z install host dependencies
-+ timeout 4m sudo apt-get update -qq
+  CC      arch/arm64/kvm/handle_exit.o
+  CC      fs/configfs/item.o
+  CC      mm/dmapool.o
+  CC      arch/arm64/kvm/guest.o
+  AR      fs/configfs/built-in.a
+  CC      fs/devpts/inode.o
+  CC      kernel/time/timer.o
+  CC      mm/sparse.o
+  AR      fs/devpts/built-in.a
+  CC      fs/ext4/balloc.o
+  CC      arch/arm64/kvm/debug.o
+  CC      mm/sparse-vmemmap.o
+  CC      arch/arm64/kvm/reset.o
+  CC      kernel/time/hrtimer.o
+  CC      fs/ext4/bitmap.o
+  CC      mm/mmu_notifier.o
+  CC      arch/arm64/kvm/sys_regs.o
+  CC      fs/ext4/block_validity.o
+  CC      kernel/time/timekeeping.o
+  CC      mm/slub.o
