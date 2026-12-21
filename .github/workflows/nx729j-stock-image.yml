@@ -10,7 +10,7 @@ concurrency:
 jobs:
   stock-image:
     runs-on: ubuntu-24.04
-    timeout-minutes: 42
+    timeout-minutes: 35
     permissions:
       contents: write
     steps:
@@ -28,6 +28,35 @@ jobs:
           touch "$log"
           echo starting > nx729j-evidence/phase.txt
           api() { GH_TOKEN="$PROGRESS_TOKEN" gh api --hostname github.com "$@"; }
+          sample_memory() {
+            local pid scope group file
+            pid=$(cat nx729j-evidence/build.pid 2>/dev/null) || pid=''
+            scope=build
+            if [[ -z "$pid" || ! -r "/proc/$pid/cgroup" ]]; then
+              pid=$BASHPID
+              scope=sampler
+            fi
+            printf 'memory sample: %s (%s, pid %s)\n' "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" "$scope" "$pid"
+            awk '$1 == "oom_kill" {print "vmstat", $0}' /proc/vmstat
+            group=$(awk -F: '$1=="0" && $2=="" {print $3; exit}' "/proc/$pid/cgroup" 2>/dev/null) || group=''
+            if [[ "$group" != /* || ! -d "/sys/fs/cgroup${group}" ]]; then
+              echo 'build cgroup v2 unavailable; do not interpret as zero'
+              return 0
+            fi
+            while :; do
+              printf 'cgroup: %s\n' "$group"
+              for file in memory.current memory.peak memory.max memory.swap.current memory.swap.max memory.events; do
+                if [[ -r "/sys/fs/cgroup${group%/}/$file" ]]; then
+                  sed "s/^/$file: /" "/sys/fs/cgroup${group%/}/$file" || true
+                else
+                  printf '%s: unavailable\n' "$file"
+                fi
+              done
+              [[ "$group" == / ]] && break
+              group=${group%/*}
+              group=${group:-/}
+            done
+          }
           progress() {
             local branch_sha content previous
             branch_sha=$(api "repos/$GITHUB_REPOSITORY/git/ref/heads/$branch" --jq .object.sha 2>/dev/null) || branch_sha=''
@@ -41,7 +70,9 @@ jobs:
               if [[ -f nx729j-evidence/exit-code.txt ]]; then printf 'exit: '; cat nx729j-evidence/exit-code.txt; fi
               stat -c 'build.log mtime: %y; bytes: %s' "$log"
               grep -E '^(MemAvailable|SwapFree):' /proc/meminfo
-              ps -C ld.lld -o etime=,time=,rss=,comm= || true
+              ps -C ld.lld -o pid=,etime=,time=,rss=,comm= || true
+              [[ ! -s nx729j-evidence/memory-baseline.txt ]] || cat nx729j-evidence/memory-baseline.txt
+              [[ ! -s nx729j-evidence/memory-latest.txt ]] || cat nx729j-evidence/memory-latest.txt
               echo '--- last 20 build.log lines ---'
               tail -n 20 "$log"
             } > nx729j-evidence/progress.txt
@@ -52,11 +83,25 @@ jobs:
             api --method PUT "repos/$GITHUB_REPOSITORY/contents/$path" "${fields[@]}" >/dev/null || return 1
             echo "Progress: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$branch/$path"
           }
+          sample_memory > nx729j-evidence/memory-baseline.txt
           (
             trap 'exit 0' TERM INT
+            previous_events=''
+            last_push=-300
             while :; do
-              progress || echo 'Progress publish failed; GitHub console logging continues.'
-              sleep 300 & wait $!
+              sample_memory > nx729j-evidence/memory-sample.tmp
+              mv nx729j-evidence/memory-sample.tmp nx729j-evidence/memory-latest.txt
+              cat nx729j-evidence/memory-latest.txt >> nx729j-evidence/memory-series.txt
+              events=$(grep -E '^(cgroup:|vmstat oom_kill |memory.events: oom(_kill|_group_kill)? )' nx729j-evidence/memory-latest.txt) || events=''
+              if (( SECONDS - last_push >= 300 )) || [[ "$events" != "$previous_events" ]]; then
+                if progress; then
+                  previous_events=$events
+                  last_push=$SECONDS
+                else
+                  echo 'Progress publish failed; GitHub console logging continues.'
+                fi
+              fi
+              sleep 10 & wait $!
             done
           ) & monitor=$!
           trap 'kill "$monitor" 2>/dev/null || true' EXIT
@@ -64,6 +109,7 @@ jobs:
           set -euxo pipefail
           export -n PROGRESS_TOKEN 2>/dev/null || true
           phase() { printf '%s %s\n' "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" "$*" > nx729j-evidence/phase.txt; cat nx729j-evidence/phase.txt; }
+          printf '%s\n' "$BASHPID" > nx729j-evidence/build.pid
           root="$PWD"
           src=57ffed91ead754d233138f8fe5d6d7ce65fa03ae
           pre=9f759dee5cdc5f85d076c642a192f6a9232f7058
@@ -114,7 +160,7 @@ jobs:
           BUILD
           bash -n stock-build.sh
           set +e
-          timeout --signal=TERM --kill-after=20s 36m bash stock-build.sh 2>&1 | tee "$log"
+          timeout --verbose --signal=TERM --kill-after=20s 29m bash stock-build.sh 2>&1 | tee "$log"
           statuses=("${PIPESTATUS[@]}")
           code="${statuses[0]}"
           set -e
@@ -122,6 +168,8 @@ jobs:
           printf 'finished with exit %s\n' "$code" > nx729j-evidence/phase.txt
           kill "$monitor" 2>/dev/null || true
           wait "$monitor" 2>/dev/null || true
+          sample_memory > nx729j-evidence/memory-final.txt
+          cp nx729j-evidence/memory-final.txt nx729j-evidence/memory-latest.txt
           progress || true
           if (( code != 0 )); then tail -n 50 "$log"; fi
           if (( statuses[1] != 0 )); then exit "${statuses[1]}"; fi
