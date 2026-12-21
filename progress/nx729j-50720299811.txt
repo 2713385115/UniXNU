@@ -1,9 +1,10 @@
-2026-12-21T03:29:12Z
+2026-12-21T03:34:16Z
 run: https://github.com/2713385115/UniXNU/actions/runs/50720299811
 phase: 2026-12-21T03:23:13Z make -j4 Image (stock LTO, LLD threads=2)
-build.log mtime: 2026-12-21 03:29:12.946090103 +0000; bytes: 161658
-MemAvailable:   14829324 kB
+build.log mtime: 2026-12-21 03:31:24.710061417 +0000; bytes: 206064
+MemAvailable:    8057148 kB
 SwapFree:        9437176 kB
+  93650       02:51 00:02:49 8074088 ld.lld
 memory sample: 2026-12-21T03:19:04Z (sampler, pid 1951)
 vmstat oom_kill 0
 cgroup: /system.slice/hosted-compute-agent.service
@@ -39,11 +40,11 @@ memory.max: unavailable
 memory.swap.current: unavailable
 memory.swap.max: unavailable
 memory.events: unavailable
-memory sample: 2026-12-21T03:29:12Z (build, pid 1997)
+memory sample: 2026-12-21T03:34:16Z (build, pid 1997)
 vmstat oom_kill 0
 cgroup: /system.slice/hosted-compute-agent.service
-memory.current: 5502930944
-memory.peak: 5656539136
+memory.current: 13178564608
+memory.peak: 13178785792
 memory.max: max
 memory.swap.current: 0
 memory.swap.max: max
@@ -55,8 +56,8 @@ memory.events: oom_kill 0
 memory.events: oom_group_kill 0
 memory.events: sock_throttled 0
 cgroup: /system.slice
-memory.current: 6195564544
-memory.peak: 6338392064
+memory.current: 13860249600
+memory.peak: 13860515840
 memory.max: max
 memory.swap.current: 0
 memory.swap.max: max
@@ -75,23 +76,23 @@ memory.swap.current: unavailable
 memory.swap.max: unavailable
 memory.events: unavailable
 --- last 20 build.log lines ---
-  CC      drivers/dma-buf/dma-heap.o
-  CC      net/bridge/br_stp.o
-  AR      drivers/macintosh/built-in.a
-  CC      net/can/af_can.o
-  CC      drivers/dma-buf/sync_file.o
-  CC      net/ipv6/udp.o
-  CC      net/bridge/br_stp_bpdu.o
-  CC      drivers/dma-buf/dma-buf-sysfs-stats.o
-  CC      net/can/proc.o
-  AR      drivers/dma-buf/built-in.a
-  CC      drivers/scsi/ufs/ufshcd.o
-  CC      net/bridge/br_stp_if.o
-  CC      net/can/raw.o
-  CC      net/bridge/br_stp_timer.o
-  CC      net/ipv6/udplite.o
-  CC      net/can/bcm.o
-  CC      net/bridge/br_netlink.o
-  CC      net/ipv6/raw.o
-  CC      net/can/gw.o
-  CC      drivers/scsi/ufs/ufs-sysfs.o
+  AR      drivers/nubia/fingerprint/goodix/built-in.a
+  AR      drivers/nubia/fingerprint/built-in.a
+  AR      drivers/nubia/built-in.a
+  CC      drivers/hid/hid-uclogic-rdesc.o
+  CC      drivers/interconnect/bulk.o
+  CC      drivers/hid/hid-uclogic-params.o
+  CC      drivers/hid/wacom_wac.o
+  AR      drivers/interconnect/built-in.a
+  CC      drivers/hid/wacom_sys.o
+  CC      drivers/hid/hid-wiimote-core.o
+  CC      drivers/hid/hid-wiimote-modules.o
+  CC      drivers/hid/hid-wiimote-debug.o
+  AR      drivers/android/built-in.a
+  AR      drivers/hid/built-in.a
+  AR      drivers/built-in.a
+  GEN     .version
+  CHK     include/generated/compile.h
+  GEN     .tmp_initcalls.lds
+  GEN     .tmp_symversions.lds
+  LTO     vmlinux.o
