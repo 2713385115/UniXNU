@@ -1,10 +1,10 @@
-2026-12-21T03:02:11Z
+2026-12-21T03:07:13Z
 run: https://github.com/2713385115/UniXNU/actions/runs/50716613202
 phase: 2026-12-21T02:50:24Z make -j4 Image (stock LTO, LLD threads=2)
 build.log mtime: 2026-12-21 03:01:51.622433581 +0000; bytes: 206461
-MemAvailable:   11932692 kB
+MemAvailable:    5787724 kB
 SwapFree:        9437176 kB
-  94776       00:19 00:00:18 4072664 ld.lld
+  94776       05:22 00:05:07 10377192 ld.lld
 memory sample: 2026-12-21T02:46:56Z (sampler, pid 2056)
 vmstat oom_kill 0
 cgroup: /system.slice/hosted-compute-agent.service
@@ -40,11 +40,11 @@ memory.max: unavailable
 memory.swap.current: unavailable
 memory.swap.max: unavailable
 memory.events: unavailable
-memory sample: 2026-12-21T03:02:10Z (build, pid 2086)
+memory sample: 2026-12-21T03:07:13Z (build, pid 2086)
 vmstat oom_kill 0
 cgroup: /system.slice/hosted-compute-agent.service
-memory.current: 8997416960
-memory.peak: 8997851136
+memory.current: 15453085696
+memory.peak: 15476748288
 memory.max: max
 memory.swap.current: 0
 memory.swap.max: max
@@ -56,8 +56,8 @@ memory.events: oom_kill 0
 memory.events: oom_group_kill 0
 memory.events: sock_throttled 0
 cgroup: /system.slice
-memory.current: 9734131712
-memory.peak: 9734504448
+memory.current: 16097148928
+memory.peak: 16212578304
 memory.max: max
 memory.swap.current: 0
 memory.swap.max: max
