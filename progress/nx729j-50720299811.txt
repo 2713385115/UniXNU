@@ -1,0 +1,97 @@
+2026-12-21T03:19:05Z
+run: https://github.com/2713385115/UniXNU/actions/runs/50720299811
+phase: 2026-12-21T03:19:05Z install host dependencies
+build.log mtime: 2026-12-21 03:19:05.109907463 +0000; bytes: 2895
+MemAvailable:   15411584 kB
+SwapFree:        9437176 kB
+memory sample: 2026-12-21T03:19:04Z (sampler, pid 1951)
+vmstat oom_kill 0
+cgroup: /system.slice/hosted-compute-agent.service
+memory.current: 279953408
+memory.peak: 283721728
+memory.max: max
+memory.swap.current: 0
+memory.swap.max: max
+memory.events: low 0
+memory.events: high 0
+memory.events: max 0
+memory.events: oom 0
+memory.events: oom_kill 0
+memory.events: oom_group_kill 0
+memory.events: sock_throttled 0
+cgroup: /system.slice
+memory.current: 961105920
+memory.peak: 964272128
+memory.max: max
+memory.swap.current: 0
+memory.swap.max: max
+memory.events: low 0
+memory.events: high 0
+memory.events: max 0
+memory.events: oom 0
+memory.events: oom_kill 0
+memory.events: oom_group_kill 0
+memory.events: sock_throttled 0
+cgroup: /
+memory.current: unavailable
+memory.peak: unavailable
+memory.max: unavailable
+memory.swap.current: unavailable
+memory.swap.max: unavailable
+memory.events: unavailable
+memory sample: 2026-12-21T03:19:04Z (sampler, pid 1972)
+vmstat oom_kill 0
+cgroup: /system.slice/hosted-compute-agent.service
+memory.current: 281010176
+memory.peak: 283721728
+memory.max: max
+memory.swap.current: 0
+memory.swap.max: max
+memory.events: low 0
+memory.events: high 0
+memory.events: max 0
+memory.events: oom 0
+memory.events: oom_kill 0
+memory.events: oom_group_kill 0
+memory.events: sock_throttled 0
+cgroup: /system.slice
+memory.current: 961683456
+memory.peak: 964272128
+memory.max: max
+memory.swap.current: 0
+memory.swap.max: max
+memory.events: low 0
+memory.events: high 0
+memory.events: max 0
+memory.events: oom 0
+memory.events: oom_kill 0
+memory.events: oom_group_kill 0
+memory.events: sock_throttled 0
+cgroup: /
+memory.current: unavailable
+memory.peak: unavailable
+memory.max: unavailable
+memory.swap.current: unavailable
+memory.swap.max: unavailable
+memory.events: unavailable
+--- last 20 build.log lines ---
+++ df -PB1 .
+++ awk 'NR==2 {print $4}'
++ ((  91091832832 > 12582912000  ))
++ swapfile=/home/runner/work/_temp/nx729j.swap
++ sudo fallocate -l 6G /home/runner/work/_temp/nx729j.swap
++ sudo chmod 600 /home/runner/work/_temp/nx729j.swap
++ sudo mkswap /home/runner/work/_temp/nx729j.swap
+Setting up swapspace version 1, size = 6 GiB (6442446848 bytes)
+no label, UUID=15a550f4-d254-4179-ad88-44c105958c13
++ sudo swapon /home/runner/work/_temp/nx729j.swap
++ free -h
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       881Mi        14Gi        38Mi       734Mi        14Gi
+Swap:          9.0Gi          0B       9.0Gi
++ phase 'install host dependencies'
+++ date -u +%Y-%m-%dT%H:%M:%SZ
++ printf '%s %s\n' 2026-12-21T03:19:05Z 'install host dependencies'
++ cat nx729j-evidence/phase.txt
+2026-12-21T03:19:05Z install host dependencies
++ timeout 4m sudo apt-get update -qq
