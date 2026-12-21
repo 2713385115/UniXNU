@@ -1,9 +1,10 @@
-2026-12-21T02:57:06Z
+2026-12-21T03:02:11Z
 run: https://github.com/2713385115/UniXNU/actions/runs/50716613202
 phase: 2026-12-21T02:50:24Z make -j4 Image (stock LTO, LLD threads=2)
-build.log mtime: 2026-12-21 02:57:05.820977406 +0000; bytes: 149753
-MemAvailable:   14966084 kB
+build.log mtime: 2026-12-21 03:01:51.622433581 +0000; bytes: 206461
+MemAvailable:   11932692 kB
 SwapFree:        9437176 kB
+  94776       00:19 00:00:18 4072664 ld.lld
 memory sample: 2026-12-21T02:46:56Z (sampler, pid 2056)
 vmstat oom_kill 0
 cgroup: /system.slice/hosted-compute-agent.service
@@ -39,11 +40,11 @@ memory.max: unavailable
 memory.swap.current: unavailable
 memory.swap.max: unavailable
 memory.events: unavailable
-memory sample: 2026-12-21T02:57:05Z (build, pid 2086)
+memory sample: 2026-12-21T03:02:10Z (build, pid 2086)
 vmstat oom_kill 0
 cgroup: /system.slice/hosted-compute-agent.service
-memory.current: 5299998720
-memory.peak: 5375954944
+memory.current: 8997416960
+memory.peak: 8997851136
 memory.max: max
 memory.swap.current: 0
 memory.swap.max: max
@@ -55,8 +56,8 @@ memory.events: oom_kill 0
 memory.events: oom_group_kill 0
 memory.events: sock_throttled 0
 cgroup: /system.slice
-memory.current: 5990309888
-memory.peak: 6058299392
+memory.current: 9734131712
+memory.peak: 9734504448
 memory.max: max
 memory.swap.current: 0
 memory.swap.max: max
@@ -75,23 +76,23 @@ memory.swap.current: unavailable
 memory.swap.max: unavailable
 memory.events: unavailable
 --- last 20 build.log lines ---
-  CC      drivers/gpu/drm/drm_gem.o
-  CC      lib/sg_pool.o
-  CC      drivers/base/driver.o
-  CC      net/netfilter/nf_conntrack_sane.o
-  CC      drivers/gpu/drm/drm_ioctl.o
-  CC      lib/memregion.o
-  CC      drivers/base/class.o
-  CC      lib/stackdepot.o
-  CC      net/netfilter/nf_conntrack_tftp.o
-  CC      drivers/gpu/drm/drm_irq.o
-  CC      drivers/base/platform.o
-  CC      lib/asn1_decoder.o
-  CC      drivers/gpu/drm/drm_drv.o
-  GEN     lib/oid_registry_data.c
-  CC      lib/ucs2_string.o
-  CC      net/netfilter/nf_nat_core.o
-  CC      drivers/base/cpu.o
-  CC      lib/sbitmap.o
-  CC      drivers/gpu/drm/drm_sysfs.o
-  CC      drivers/base/firmware.o
+  CC      drivers/android/binder_alloc.o
+  CC      drivers/hid/hid-uclogic-core.o
+  CC      drivers/hid/hid-uclogic-rdesc.o
+  AR      drivers/interconnect/built-in.a
+  CC      drivers/android/android_debug_symbols.o
+  CC      drivers/android/vendor_hooks.o
+  CC      drivers/hid/hid-uclogic-params.o
+  CC      drivers/hid/wacom_wac.o
+  CC      drivers/hid/wacom_sys.o
+  CC      drivers/hid/hid-wiimote-core.o
+  CC      drivers/hid/hid-wiimote-modules.o
+  CC      drivers/hid/hid-wiimote-debug.o
+  AR      drivers/hid/built-in.a
+  AR      drivers/android/built-in.a
+  AR      drivers/built-in.a
+  GEN     .version
+  CHK     include/generated/compile.h
+  GEN     .tmp_initcalls.lds
+  GEN     .tmp_symversions.lds
+  LTO     vmlinux.o
