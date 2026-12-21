@@ -10,7 +10,7 @@ concurrency:
 jobs:
   stock-image:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 70
     permissions:
       contents: write
     steps:
@@ -160,7 +160,7 @@ jobs:
           BUILD
           bash -n stock-build.sh
           set +e
-          timeout --verbose --signal=TERM --kill-after=20s 29m bash stock-build.sh 2>&1 | tee "$log"
+          timeout --verbose --signal=TERM --kill-after=20s 60m bash stock-build.sh 2>&1 | tee "$log"
           statuses=("${PIPESTATUS[@]}")
           code="${statuses[0]}"
           set -e
