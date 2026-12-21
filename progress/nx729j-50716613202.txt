@@ -1,10 +1,10 @@
-2026-12-21T03:12:18Z
+2026-12-21T03:15:57Z
 run: https://github.com/2713385115/UniXNU/actions/runs/50716613202
-phase: 2026-12-21T02:50:24Z make -j4 Image (stock LTO, LLD threads=2)
-build.log mtime: 2026-12-21 03:01:51.622433581 +0000; bytes: 206461
-MemAvailable:     525304 kB
-SwapFree:        6880164 kB
-  94776       10:27 00:09:14 15172748 ld.lld
+phase: finished with exit 124
+exit: 124
+build.log mtime: 2026-12-21 03:15:56.583728892 +0000; bytes: 206652
+MemAvailable:    2320684 kB
+SwapFree:        4024340 kB
 memory sample: 2026-12-21T02:46:56Z (sampler, pid 2056)
 vmstat oom_kill 0
 cgroup: /system.slice/hosted-compute-agent.service
@@ -40,13 +40,13 @@ memory.max: unavailable
 memory.swap.current: unavailable
 memory.swap.max: unavailable
 memory.events: unavailable
-memory sample: 2026-12-21T03:12:16Z (build, pid 2086)
+memory sample: 2026-12-21T03:15:56Z (sampler, pid 2056)
 vmstat oom_kill 0
 cgroup: /system.slice/hosted-compute-agent.service
-memory.current: 15984287744
-memory.peak: 16040931328
+memory.current: 15991693312
+memory.peak: 16076644352
 memory.max: max
-memory.swap.current: 2486423552
+memory.swap.current: 7534211072
 memory.swap.max: max
 memory.events: low 0
 memory.events: high 0
@@ -56,10 +56,10 @@ memory.events: oom_kill 0
 memory.events: oom_group_kill 0
 memory.events: sock_throttled 0
 cgroup: /system.slice
-memory.current: 16209158144
+memory.current: 16131284992
 memory.peak: 16267427840
 memory.max: max
-memory.swap.current: 2495709184
+memory.swap.current: 7504023552
 memory.swap.max: max
 memory.events: low 0
 memory.events: high 0
@@ -76,9 +76,6 @@ memory.swap.current: unavailable
 memory.swap.max: unavailable
 memory.events: unavailable
 --- last 20 build.log lines ---
-  CC      drivers/android/binder_alloc.o
-  CC      drivers/hid/hid-uclogic-core.o
-  CC      drivers/hid/hid-uclogic-rdesc.o
   AR      drivers/interconnect/built-in.a
   CC      drivers/android/android_debug_symbols.o
   CC      drivers/android/vendor_hooks.o
@@ -96,3 +93,6 @@ memory.events: unavailable
   GEN     .tmp_initcalls.lds
   GEN     .tmp_symversions.lds
   LTO     vmlinux.o
+timeout: sending signal TERM to command ‘bash’
+make[1]: *** [/home/runner/work/UniXNU/UniXNU/msm-kernel/Makefile:1309: vmlinux] Terminated
+make: *** [Makefile:232: __sub-make] Terminated
